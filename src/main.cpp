@@ -14,8 +14,7 @@ std::string to_string(T value)
 	return ss.str();
 }
 
-void reportError(cl_int err, const std::string &filename, int line)
-{
+void reportError(cl_int err, const std::string &filename, int line) {
 	if(CL_SUCCESS == err)
 		return;
 
@@ -28,10 +27,9 @@ void reportError(cl_int err, const std::string &filename, int line)
 
 #define OCL_SAFE_CALL(expr) reportError(expr, __FILE__, __LINE__)
 
-int main()
-{
+int main() {
 	// Пытаемся слинковаться с символами OpenCL API в runtime (через библиотеку libs/clew)
-	if(!ocl_init())
+	if (!ocl_init())
 		throw std::runtime_error("Can't init OpenCL driver!");
 
 	// Откройте
@@ -46,8 +44,7 @@ int main()
 	std::vector<cl_platform_id> platforms(platformsCount);
 	OCL_SAFE_CALL(clGetPlatformIDs(platformsCount, platforms.data(), nullptr));
 
-	for(int platformIndex = 0; platformIndex < platformsCount; ++platformIndex)
-	{
+	for (int platformIndex = 0; platformIndex < platformsCount; ++platformIndex) {
 		std::cout << "Platform #" << (platformIndex + 1) << "/" << platformsCount << std::endl;
 		cl_platform_id platform = platforms[platformIndex];
 
@@ -80,8 +77,7 @@ int main()
 		// Запросите число доступных устройств данной платформы (аналогично тому, как это было сделано для запроса числа доступных платформ - см. секцию "OpenCL Runtime" -> "Query Devices")
 		cl_uint devicesCount = 0;
 
-		for(int deviceIndex = 0; deviceIndex < devicesCount; ++deviceIndex)
-		{
+		for (int deviceIndex = 0; deviceIndex < devicesCount; ++deviceIndex) {
 			// TODO 2.2
 			// Запросите и напечатайте в консоль:
 			// - Название устройства
