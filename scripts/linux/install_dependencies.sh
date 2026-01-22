@@ -1,27 +1,29 @@
-#!/bin/bash
-
-# exit script on failure
+#!/bin/sh
+# Bash/Dash: -e Exit immediately on failure; -v Print input lines (verbose).
 set -ev
 
-njobs=`grep -c '^processor' /proc/cpuinfo`
+sudo apt update
+sudo apt install -yq graphicsmagick-libmagick-dev-compat # we need Magick++.h so that CImg.h can load JPG files
 
 install_prefix=/usr/local
-
-sudo apt update
-sudo apt install -yq graphicsmagick-libmagick-dev-compat # we need Magick++.h so that CImg.h can load jpg files
-
 googletest_version=1.10.0
+googletest_zip=release-${googletest_version}.zip
+googletest_url=https://github.com/google/googletest/archive/refs/tags/${googletest_zip}
+# release-1.10.0.zip - 1,146,687 Bytes - 2019-10-03 18:52  googletest-release-1.10.0/
 
-echo "Downloading sources"
-wget https://github.com/google/googletest/archive/refs/tags/release-${googletest_version}.zip
+googletest_install() {
+  echo "Installing googletest"
+  unzip ${googletest_zip}
+  rm ${googletest_zip}
+  cd googletest-release-${googletest_version}
+  mkdir releasebuild
+  cd releasebuild
+  cmake -Wno-dev -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=${install_prefix} ..
+  sudo make install && cd ../../ && rm -rf googletest-release-${googletest_version}
+}
+# time make install : real  11.755s
 
-echo "Installing googletest"
-unzip release-${googletest_version}.zip
-rm release-${googletest_version}.zip
-pushd googletest-release-${googletest_version}
-mkdir releasebuild
-cd releasebuild
-cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=${install_prefix} ..
-make -j${njobs} install
-popd
-rm -rf googletest-release-${googletest_version}
+echo "Downloading googletest sources" # curl -fsSRLo $googletest_zip $googletest_url
+wget -q ${googletest_url} \
+  && googletest_install \
+  && echo googletest intalled into ${install_prefix}
