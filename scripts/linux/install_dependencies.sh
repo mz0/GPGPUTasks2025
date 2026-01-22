@@ -13,13 +13,14 @@ googletest_url=https://github.com/google/googletest/archive/refs/tags/${googlete
 
 googletest_install() {
   echo "Installing googletest"
+  googletest_dir=googletest-release-${googletest_version}
   unzip ${googletest_zip}
   rm ${googletest_zip}
-  cd googletest-release-${googletest_version}
-  mkdir releasebuild
-  cd releasebuild
+  cd ${googletest_dir}
+  mkdir releasebuild && cd releasebuild
+
   cmake -Wno-dev -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=${install_prefix} ..
-  sudo make install && cd ../../ && rm -rf googletest-release-${googletest_version}
+  sudo make install && cd ../../ && rm -rf ${googletest_dir}
 }
 # time make install : real  11.755s
 

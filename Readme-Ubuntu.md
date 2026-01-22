@@ -51,7 +51,7 @@ Get:38 archive.ubuntu.com/ubuntu noble/universe      graphicsmagick-libmagick-de
 Fetched 13.6 MB
 ```
 
-## make install
+## **googletest** `make install`
 ```
 $ sudo make install
 [sudo] password for ...
@@ -121,3 +121,107 @@ Install the project...
 -- Installing: /usr/local/lib/pkgconfig/gtest.pc
 -- Installing: /usr/local/lib/pkgconfig/gtest_main.pc
 ```
+## Step 1
+* [`script/linux/install_dependencies.sh`](scripts/linux/install_dependencies.sh)
+* [`scripts/linux/install_vulkan_sdk.sh`](scripts/linux/install_vulkan_sdk.sh)
+* Ensure build environment OK
+  ```shell
+  $ cd build
+  $ cmake ..
+  -- Vulkan glslc compiler from system PATH will be used
+  -- Found Vulkan: /usr/local/lib/libvulkan.so (found version "1.3.296") found components: glslc missing components: glslangValidator
+  -- Configuring done (0.2s)
+  -- Generating done (0.0s)
+  -- Build files have been written to: /home/mz0/t/cl0/polarnick/build
+
+  $ make -j4
+    ...
+  [ 88%] Built target main_aplusb
+  [ 89%] Built target main_aplusb_matrix
+  [ 90%] Linking CXX executable libgpu_test
+  [100%] Built target libgpu_test
+
+  $ ./libs/gpu/libgpu_test
+  [==========] Running 20 tests from 3 test suites.
+  [----------] 3 tests from opencl
+  [ RUN      ] opencl.activateContexts
+  Testing OpenCL device #1/1...
+  Using device: AMD Radeon RX 6500 XT (gfx1034), 8 compute units, free memory: 4024/4080 MB, OpenCL 2.0
+    driver version: 3581.0 (HSA1.1,LC), platform version: OpenCL 2.1 AMD-APP (3581.0)
+    max work group size 256
+    max work item sizes [1024, 1024, 1024]
+    max mem alloc size 3468 MB
+    wavefront width 32
+  [       OK ] opencl.activateContexts (108 ms)
+  [ RUN      ] opencl.writeRead
+  Using device: AMD Radeon RX 6500 XT (gfx1034),..
+    driver version: 3581.0 (HSA1.1,LC),...
+  RAM --PCI-E-> VRAM write bandwidth: 2837.89 MB/s
+  RAM <-PCI-E-- VRAM  read bandwidth: 2579.59 MB/s
+  RAM --PCI-E-> VRAM write bandwidth: 3312.81 MB/s
+  RAM <-PCI-E-- VRAM  read bandwidth: 3322.04 MB/s
+  RAM --PCI-E-> VRAM write bandwidth: 3254.31 MB/s
+  RAM <-PCI-E-- VRAM  read bandwidth: 3231.7 MB/s
+  [       OK ] opencl.writeRead (315 ms)
+  [ RUN      ] opencl.aplusb
+  Using device: AMD Radeon RX 6500 XT (gfx1034),..
+    driver version: 3581.0 (HSA1.1,LC),...
+  Kernels compilation done in 0.006791 seconds
+  VRAM bandwidth: 11.8176 GB/s
+  VRAM bandwidth: 63.5354 GB/s
+  VRAM bandwidth: 86.9718 GB/s
+  [       OK ] opencl.aplusb (422 ms)
+  [----------] 3 tests from opencl (845 ms total)
+
+  [----------] 16 tests from vulkan
+  [ RUN      ] vulkan.activateContexts
+  ...
+  [  FAILED  ] vulkan.renderRectangle (2 ms)
+  [----------] 16 tests from vulkan (1818 ms total)
+
+  [----------] 1 test from gpu_device
+  [ RUN      ] gpu_device.mergeApisOnDevices
+  [       OK ] gpu_device.mergeApisOnDevices (0 ms)
+  [----------] 1 test from gpu_device (0 ms total)
+
+  [----------] Global test environment tear-down
+  [==========] 20 tests from 3 test suites ran. (2663 ms total)
+  [  PASSED  ] 4 tests.
+  [  FAILED  ] 16 tests, listed below:
+  [  FAILED  ] vulkan.activateContexts
+  [  FAILED  ] vulkan.activateContextsMultiThreaded
+   ...
+  [  FAILED  ] vulkan.renderRectangle
+  ```
+* **`main_aplusb`**
+  ```shell
+  $ ./main_aplusb
+  Found 3 GPUs in 0.064075 sec (OpenCL: 0.03275 sec, Vulkan: 0.031281 sec)
+  Available devices:
+    Device #0: API: Vulkan. GPU. AMD Radeon RX 6500 XT (RADV NAVI24). Advanced Micro Devices Inc.. Free memory: 2252/3840 Mb.
+    Device #1: API: OpenCL. GPU. AMD Radeon RX 6500 XT (gfx1034). Free memory: 4024/4080 Mb.
+    Device #2: API: Vulkan. CPU. llvmpipe (LLVM 20.1.2, 256 bits). Free memory: 32017/32017 Mb.
+  Usage: <app> <DeviceIndex>
+          Where <DeviceIndex> should be from 0 to 2 (inclusive)
+  Error: Illegal arguments!
+
+  $ ./main_aplusb 1
+  Found 3 GPUs in 0.06328 sec (OpenCL: 0.032153 sec, Vulkan: 0.031079 sec)
+  Available devices:
+    Device #0: API: Vulkan. GPU. AMD Radeon RX 6500 XT (RADV NAVI24). Advanced Micro Devices Inc.. Free memory: 2252/3840 Mb.
+    Device #1: API: OpenCL. GPU. AMD Radeon RX 6500 XT (gfx1034). Free memory: 4024/4080 Mb.
+    Device #2: API: Vulkan. CPU. llvmpipe (LLVM 20.1.2, 256 bits). Free memory: 32017/32017 Mb.
+  Using device #1: API: OpenCL. GPU. AMD Radeon RX 6500 XT (gfx1034). Free memory: 4024/4080 Mb.
+  Using OpenCL API...
+  Kernels compilation done in 0.104037 seconds
+  a + b kernel times (in seconds) - 10 values (min=0.010124 10%=0.010141 median=0.010147 90%=0.12682 max=0.12682)
+  a + b kernel median VRAM bandwidth: 110.14 GB/s
+* **main_aplusb_matrix**  - expect `not implemented yet`
+  ```shell
+  $ ./main_aplusb_matrix 1
+  Found 3 GPUs ...
+  ...
+  Using OpenCL API...
+  matrices size: 16384x8192 = 3 * 512 MB
+  Error: Code is not implemented yet
+  ```
