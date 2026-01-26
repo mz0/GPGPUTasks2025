@@ -30,6 +30,11 @@ do_vulkan_headers() {
   sudo make install
   cd ../..
   rm -rf ${vlkh}
+
+  sudo mkdir -p ${install_prefix}/include/vma
+  sudo chown "$USER" ${install_prefix}/include/vma
+  wget https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/19b940e864bd3a5afb3c79e3c6788869d01a19eb/include/vk_mem_alloc.h -O vk_mem_alloc.h
+  mv vk_mem_alloc.h ${install_prefix}/include/vma/vk_mem_alloc.h
 }
 
 do_vulkan_loader() {
@@ -47,11 +52,6 @@ do_vulkan_loader() {
   sudo make install
   cd ../..
   rm -rf ${name}
-
-  sudo mkdir -p ${install_prefix}/include/vma
-  sudo chown "$USER" ${install_prefix}/include/vma
-  wget https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/19b940e864bd3a5afb3c79e3c6788869d01a19eb/include/vk_mem_alloc.h -O vk_mem_alloc.h
-  mv vk_mem_alloc.h ${install_prefix}/include/vma/vk_mem_alloc.h
 }
 
 do_glslc() {
